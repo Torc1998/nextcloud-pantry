@@ -49,10 +49,26 @@ final class BarcodeController extends OCSController {
         public function show(string $ean): DataResponse {
                 return $this->runAction(function () use ($ean): DataResponse {
                         $cached = $this->barcodes->getFromCache($ean);
-                        if ($cached === null) {
-                                throw new NotFoundException('Barcode not found');
-                        }
-                        return new DataResponse($this->serialize($cached));
+                        if ($cached !== null) {
+return new DataResponse($this->serialize($cached));
+}
+
+$resolved = $this->barcodes->resolveViaProvider($ean);
+if ($resolved === null) {
+throw new NotFoundException('Barcode not found');
+}
+
+$saved = $this->barcodes->saveResult([
+'ean' => $resolved->ean,
+'name' => $resolved->name,
+'brand' => $resolved->brand,
+'category' => $resolved->category,
+'imageUrl' => $resolved->imageUrl,
+'provider' => $resolved->provider,
+'raw' => $resolved->raw,
+]);
+
+return new DataResponse($this->serialize($saved));
                 });
         }
 
